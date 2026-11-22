@@ -7,6 +7,14 @@ import {CoverProps, ReelCover, YouTubeThumb} from './Cover';
 import {Explainer, ExplainerProps} from './Explainer';
 import {Studio, StudioProps} from './Studio';
 import {DepthProps, DepthText} from './DepthText';
+import {Paper, PaperCover, PaperCoverProps, PaperProps} from './Paper';
+
+const paperDefaults: PaperProps = {
+  duration: 4,
+  video: 'source.mp4',
+  scenes: [{start: 0, end: 4, speaker: {x: 170, y: 760, w: 740, h: 860, rot: -2}, items: [{type: 'title', text: 'حركة', highlight: 'قوية', boxed: false, x: 540, y: 330}]}],
+};
+const paperCoverDefaults: PaperCoverProps = {image: 'cover_src.png', title: 'حركة', highlight: 'قوية', stamp: '١٠٠٪', tag: 'آيفون'};
 
 const depthDefaults: DepthProps = {
   duration: 3,
@@ -86,6 +94,17 @@ export const Root: React.FC = () => (
       defaultProps={depthDefaults}
       calculateMetadata={({props}) => ({durationInFrames: Math.max(1, Math.round(props.duration * FPS))})}
     />
+    <Composition
+      id="Paper"
+      component={Paper}
+      fps={FPS}
+      width={1080}
+      height={1920}
+      durationInFrames={120}
+      defaultProps={paperDefaults}
+      calculateMetadata={({props}) => ({durationInFrames: Math.max(1, Math.round(props.duration * FPS))})}
+    />
+    <Composition id="PaperCover" component={PaperCover} fps={FPS} width={1080} height={1920} durationInFrames={1} defaultProps={paperCoverDefaults} />
     {/* stills: render with `npx remotion still` */}
     <Composition id="ReelCover" component={ReelCover} fps={FPS} width={1080} height={1920} durationInFrames={1} defaultProps={coverDefaults} />
     <Composition id="YouTubeThumb" component={YouTubeThumb} fps={FPS} width={1280} height={720} durationInFrames={1} defaultProps={coverDefaults} />
