@@ -78,6 +78,15 @@ alsndi/ametab-video
 
 <p align="center"><img src="assets/depth.gif" width="300" alt="كتابة ورا الظهر بخط الرقعة الذهبي، وكلمات تدور حولي"><br><b>«ميزة جديدة» بخط الرقعة الذهبي ورا ظهري، و«تبويب عمودي» تدور حولي</b><br><code>depth-text</code></p>
 
+### ستايل الورق
+
+<table>
+  <tr>
+    <td align="center"><img src="assets/paper.gif" width="280" alt="ستايل الورق: بولارويد، كابشن على ورق ممزّق، أختام وخطوات"><br><b>بولارويد، كابشن على ورق ممزّق، أختام، وخطوات مع الجوال</b><br><code>paper-reel</code></td>
+    <td align="center"><img src="assets/paper_cover.jpg" width="280" alt="غلاف بستايل الورق"><br><b>غلاف بنفس الستايل</b><br><code>paper-reel --cover</code></td>
+  </tr>
+</table>
+
 ### ستايل الاستوديو
 
 <table>
