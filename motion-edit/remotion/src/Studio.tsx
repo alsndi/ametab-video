@@ -34,6 +34,9 @@ export type StudioProps = {
   audio?: string; // in public/ (extracted from the video by build.py)
   faceY?: number; // 0..1 face centre in the source, for split / pip crops
   accent?: string;
+  bg?: string; // background of the cards area
+  panel?: string; // card panels
+  glow?: number; // strength of the accent glow behind cards, 0 = off
   words?: Word[];
   keywords?: string[]; // words that get the accent box in captions
   beats: Beat[];
@@ -45,8 +48,8 @@ export type StudioProps = {
 };
 
 const FONT = "'Tajawal', 'Tajawal Black', 'Cairo', sans-serif";
-const BG = '#0b0b10';
-const PANEL = '#15161d';
+const DEFAULT_BG = '#0b0b10';
+const DEFAULT_PANEL = '#15161d';
 const W = 1080;
 const H = 1920;
 
@@ -58,6 +61,15 @@ const rgba = (hex: string, a: number) => {
 
 const AccentCtx = React.createContext('#ff3b4a');
 const useAccent = () => React.useContext(AccentCtx);
+const LookCtx = React.createContext({bg: DEFAULT_BG, panel: DEFAULT_PANEL, glow: 0.16, ink: '#fff'});
+const useLook = () => React.useContext(LookCtx);
+
+// text on an accent fill: white on dark accents, the background colour on bright ones (e.g. yellow)
+const isBright = (hex: string) => {
+  const h = hex.replace('#', '');
+  const n = parseInt(h.length === 3 ? h.split('').map((c) => c + c).join('') : h, 16);
+  return (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255 > 0.72;
+};
 
 // ---------------- face video ----------------
 const Face: React.FC<{video: string; from: number; faceY: number; height: number; zoom?: number}> = ({video, from, faceY, height, zoom = 1}) => {
@@ -79,10 +91,11 @@ const Face: React.FC<{video: string; from: number; faceY: number; height: number
 // ---------------- card pieces ----------------
 const Panel: React.FC<{children: React.ReactNode; style?: React.CSSProperties}> = ({children, style}) => {
   const accent = useAccent();
+  const look = useLook();
   return (
     <div
       style={{
-        background: PANEL,
+        background: look.panel,
         borderRadius: 40,
         border: '2px solid rgba(255,255,255,0.08)',
         boxShadow: `0 30px 80px rgba(0,0,0,0.5), 0 0 0 1px ${rgba(accent, 0.12)}`,
@@ -221,6 +234,7 @@ const ScoreCard: React.FC<Extract<Card, {type: 'score'}>> = ({label, home, away}
 
 const PersonCard: React.FC<Extract<Card, {type: 'person'}>> = ({image, label, name}) => {
   const accent = useAccent();
+  const {ink} = useLook();
   const a = useIn();
   return (
     <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', transform: `scale(${0.85 + 0.15 * a})`, opacity: a}}>
@@ -229,7 +243,7 @@ const PersonCard: React.FC<Extract<Card, {type: 'person'}>> = ({image, label, na
       </div>
       {name ? <T size={44} style={{marginTop: 18}}>{name}</T> : null}
       <div style={{marginTop: 18, background: accent, borderRadius: 18, padding: '8px 30px'}}>
-        <T size={46} color="#fff" style={{textShadow: '0 2px 0 rgba(0,0,0,0.3)'}}>{label}</T>
+        <T size={46} color={ink} style={{textShadow: ink === '#fff' ? '0 2px 0 rgba(0,0,0,0.3)' : 'none'}}>{label}</T>
       </div>
     </div>
   );
@@ -237,6 +251,7 @@ const PersonCard: React.FC<Extract<Card, {type: 'person'}>> = ({image, label, na
 
 const TableCard: React.FC<Extract<Card, {type: 'table'}>> = ({title, rows, highlight}) => {
   const accent = useAccent();
+  const {ink} = useLook();
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   return (
@@ -261,7 +276,7 @@ const TableCard: React.FC<Extract<Card, {type: 'table'}>> = ({title, rows, highl
             }}
           >
             {r.map((c, j) => (
-              <T key={j} size={40} color={hi ? '#fff' : j === 0 ? '#fff' : 'rgba(255,255,255,0.75)'}>
+              <T key={j} size={40} color={hi ? ink : j === 0 ? '#fff' : 'rgba(255,255,255,0.75)'}>
                 {c}
               </T>
             ))}
@@ -287,6 +302,7 @@ const ImageCard: React.FC<Extract<Card, {type: 'image'}>> = ({image, caption}) =
 
 const TextCard: React.FC<Extract<Card, {type: 'text'}>> = ({title, highlight, sub, emoji}) => {
   const accent = useAccent();
+  const {ink} = useLook();
   const a = useIn();
   const b = useIn(6);
   return (
@@ -295,7 +311,7 @@ const TextCard: React.FC<Extract<Card, {type: 'text'}>> = ({title, highlight, su
       <T size={96} style={{textAlign: 'center', opacity: a, transform: `translateY(${(1 - a) * 40}px)`}}>
         {title}{' '}
         {highlight ? (
-          <span style={{background: accent, borderRadius: 20, padding: '0 18px', display: 'inline-block', transform: `scale(${0.6 + 0.4 * b})`}}>{highlight}</span>
+          <span style={{background: accent, color: ink, borderRadius: 20, padding: '0 18px', display: 'inline-block', transform: `scale(${0.6 + 0.4 * b})`}}>{highlight}</span>
         ) : null}
       </T>
       {sub ? <T size={46} color="rgba(255,255,255,0.7)" style={{marginTop: 20, opacity: b, textAlign: 'center'}}>{sub}</T> : null}
@@ -325,9 +341,10 @@ const CardView: React.FC<{card: Card}> = ({card}) => {
 // ---------------- backgrounds / overlays ----------------
 const Stage: React.FC<{children?: React.ReactNode}> = ({children}) => {
   const accent = useAccent();
+  const look = useLook();
   const f = useCurrentFrame();
   return (
-    <AbsoluteFill style={{background: BG, overflow: 'hidden'}}>
+    <AbsoluteFill style={{background: look.bg, overflow: 'hidden'}}>
       <AbsoluteFill
         style={{
           backgroundImage: 'linear-gradient(rgba(255,255,255,0.035) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,0.035) 2px, transparent 2px)',
@@ -335,7 +352,7 @@ const Stage: React.FC<{children?: React.ReactNode}> = ({children}) => {
           backgroundPosition: `0 ${(f * 0.6) % 90}px`,
         }}
       />
-      <div style={{position: 'absolute', left: 140, top: 160, width: 800, height: 800, borderRadius: '50%', background: rgba(accent, 0.16), filter: 'blur(140px)'}} />
+      <div style={{position: 'absolute', left: 140, top: 160, width: 800, height: 800, borderRadius: '50%', background: rgba(accent, look.glow), filter: 'blur(140px)'}} />
       {children}
     </AbsoluteFill>
   );
@@ -389,6 +406,7 @@ const chunkWords = (words: Word[], max = 5, maxSec = 2.4) => {
 
 const Captions: React.FC<{words: Word[]; keywords: string[]; y: number}> = ({words, keywords, y}) => {
   const accent = useAccent();
+  const {ink} = useLook();
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = f / fps;
@@ -425,7 +443,7 @@ const Captions: React.FC<{words: Word[]; keywords: string[]; y: number}> = ({wor
               <span
                 style={
                   key
-                    ? {background: accent, color: '#fff', borderRadius: 12, padding: '0 10px'}
+                    ? {background: accent, color: ink, borderRadius: 12, padding: '0 10px'}
                     : {color: said && t < w.e + 0.15 ? accent : '#fff'}
                 }
               >
@@ -498,6 +516,9 @@ export const Studio: React.FC<StudioProps> = ({
   audio,
   faceY = 0.35,
   accent = '#ff3b4a',
+  bg = DEFAULT_BG,
+  panel = DEFAULT_PANEL,
+  glow = 0.16,
   words = [],
   keywords = [],
   beats,
@@ -513,7 +534,8 @@ export const Studio: React.FC<StudioProps> = ({
   const cur = beats.find((b) => t >= b.start && t < b.end);
   return (
     <AccentCtx.Provider value={accent}>
-      <AbsoluteFill style={{background: BG}}>
+      <LookCtx.Provider value={{bg, panel, glow, ink: isBright(accent) ? bg : '#fff'}}>
+      <AbsoluteFill style={{background: bg}}>
         {beats.map((b, i) => (
           <Sequence key={i} from={Math.round(b.start * fps)} durationInFrames={Math.max(1, Math.round((b.end - b.start) * fps))}>
             <BeatView beat={b} video={video} faceY={faceY} />
@@ -534,6 +556,7 @@ export const Studio: React.FC<StudioProps> = ({
           </Sequence>
         ))}
       </AbsoluteFill>
+      </LookCtx.Provider>
     </AccentCtx.Provider>
   );
 };

@@ -8,6 +8,7 @@ studio.json (paths relative to its folder)
   "source": "../video.mp4", "words": "words.json",
   "word_fixes": {"3": "آيفون"}, "line_breaks": [12],
   "accent": "green",            # red | green | cyan | blue | orange | yellow | purple | "#22c55e"
+  "bg": "#1A0F2E",              # optional background (default near-black); also "panel" and "glow" (0..1)
   "face_y": 0.30,               # face centre in the source (0 top .. 1 bottom)
   "keywords": ["مخترق", "الكاميرا"],   # get the accent pill inside captions
   "rec": 2.0, "progress": true,
@@ -176,6 +177,13 @@ def main():
         "keywords": plan.get("keywords", []), "beats": beats,
         "progress": plan.get("progress", True), "rec": plan.get("rec", 0), "sfx": out_sfx,
     }
+    if plan.get("bg"):  # panels are a touch lighter than the background unless given
+        h = plan["bg"].lstrip("#")
+        props["bg"] = plan["bg"]
+        props["panel"] = "#" + "".join(f"{round(v + (255 - v) * 0.06):02x}" for v in bytes.fromhex(h))
+    for key in ("panel", "glow"):
+        if key in plan:
+            props[key] = plan[key]
     if plan.get("music"):
         ext = os.path.splitext(plan["music"])[1]
         shutil.copyfile(p(plan["music"]), os.path.join(pub, "music" + ext))
