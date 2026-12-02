@@ -274,7 +274,8 @@ def main():
         cmd += ["-i", p]
     if sfx:
         chains = [f"[{i + 2}:a]adelay={int(at * 1000)}|{int(at * 1000)},volume={vol}[s{i}]" for i, (_, at, vol) in enumerate(sfx)]
-        mix = "[1:a]" + "".join(f"[s{i}]" for i in range(len(sfx))) + f"amix=inputs={len(sfx) + 1}:duration=first:normalize=0[a]"
+        mix = "[1:a]" + "".join(f"[s{i}]" for i in range(len(sfx))) + f"amix=inputs={len(sfx) + 1}:duration=first:normalize=0," \
+            "aresample=192000,alimiter=limit=0.66:level=false,aresample=48000[a]"  # whooshes must not clip the mix
         cmd += ["-filter_complex", ";".join(chains + [mix]), "-map", "0:v", "-map", "[a]"]
     else:
         cmd += ["-map", "0:v", "-map", "1:a?"]
