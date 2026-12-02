@@ -114,11 +114,10 @@ alsndi/ametab-video
   </tr>
   <tr>
     <td align="center"><img src="assets/past_tabs.gif" width="170" alt="التبويب العمودي في كروم"><br><b>التبويب العمودي في كروم</b><br>خطوات مرقّمة بسكرين شوت، ووجهك بمربع، و«جرّبتها؟ علّق»</td>
-    <td align="center"><img src="assets/past_screen.gif" width="170" alt="مونتاج بجملة وحدة: تسجيل الشاشة مع زوم"><br><b>مونتاج بجملة وحدة</b><br>تسجيل الشاشة فوق ووجهك تحت، وزوم على خانة الكتابة<br><code>screen-zoom</code></td>
+    <td align="center"><img src="assets/past_screen.gif" width="170" alt="مونتاج بجملة وحدة: تسجيل الشاشة مع زوم"><br><b>مونتاج بجملة وحدة</b><br>تسجيل الشاشة فوق ووجهك تحت، وزوم على خانة الكتابة</td>
   </tr>
 </table>
 
-<p align="center"><img src="assets/covers.png" width="600" alt="كفر الريل وثلاث ثمبنيلات يوتيوب"><br><b>كفر الريل وثلاث ثمبنيلات يوتيوب من فريم واحد</b> · <code>cover-thumb</code></p>
 
 ## السكلات
 | السكل | وش يسوي |
