@@ -195,7 +195,7 @@ def main():
     subprocess.run([NPX, "remotion", "render", "src/index.ts", "Studio", raw_out, f"--props={props_file}",
                     "--codec=h264", "--crf=18", "--log=error", "--concurrency=50%"], cwd=proj, check=True)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw_out, "-c:v", "copy", "-af",
-                    "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out],
+                    "loudnorm=I=-13:TP=-1.5:LRA=11,alimiter=limit=0.7:level=false,aresample=48000", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out],
                    check=True)
     os.remove(raw_out)
     with open(os.path.splitext(out)[0] + ".beats.json", "w", encoding="utf-8") as f:
